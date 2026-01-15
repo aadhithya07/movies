@@ -2,32 +2,56 @@ import { useState } from "react";
 
 function Search({ setResults }) {
   const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false); // New: Loading state
 
   const searchMovies = async () => {
-    if (!query) return;
-
-    const res = await fetch(
-      `https://www.omdbapi.com/?s=${query}&apikey=7e8ce15a`
-    );
-    const data = await res.json();
-
-    console.log(data); // DEBUG
-
-    if (data.Response === "True") {
-      setResults(data.Search);
-    } else {
+    // 1. Clear results if query is empty
+    if (!query.trim()) {
       setResults([]);
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const res = await fetch(
+        `https://www.omdbapi.com/?s=${query}&apikey=7e8ce15a`
+      );
+      
+      if (!res.ok) throw new Error("Network response was not ok");
+
+      const data = await res.json();
+
+      if (data.Response === "True") {
+        setResults(data.Search);
+      } else {
+        // Handle "Movie not found" errors from API
+        setResults([]);
+      }
+    } catch (error) {
+      console.error("Fetch error:", error);
+      alert("Failed to fetch movies. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
+  // Allow user to press "Enter" to search
+  const handleKeyPress = (e) => {
+    if (e.key === "Enter") searchMovies();
+  };
+
   return (
-    <div>
+    <div className="search-container">
       <input
-        placeholder="Search for movies"
+        placeholder="Search for movies..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={handleKeyPress} 
       />
-      <button onClick={searchMovies}>Search</button>
+      <button onClick={searchMovies} disabled={loading}>
+        {loading ? "Searching..." : "Search"}
+      </button>
     </div>
   );
 }
