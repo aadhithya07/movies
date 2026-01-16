@@ -15,7 +15,7 @@ function Search({ setResults }) {
 
     try {
       const res = await fetch(
-        `https://www.omdbapi.com/?s=${query}&apikey=7e8ce15a`
+       ' http://www.omdbapi.com/?i=tt3896198&apikey=7e8ce15a2'
       );
       
       if (!res.ok) throw new Error("Network response was not ok");
